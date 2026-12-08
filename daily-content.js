@@ -1,0 +1,93 @@
+'use strict';
+
+// Keep this rotation unchanged so adding a future dated challenge never changes a past one.
+const dailyChallengeBank = [
+  {
+    title: 'The guest packet that got through', topic: 'Firewall policy', route: 'incident',
+    scenario: 'Northstar Studio says guests should never reach its file server. A guest packet reached it anyway. Correlate the policy and log to choose a repair.',
+    records: [['Evidence','Observation'],['Access policy','Guests blocked; employees allowed'],['Firewall log','Guest → files:445 · LEGACY-ALLOW · allowed']],
+    check: question('What should you change and verify?', ['Block file sharing for both networks','Restrict the guest path and retest both networks','Rename the firewall rule only'],1,'The matched rule allowed the guest path. Verify guests are blocked and employees still reach the service.')
+  },
+  {
+    title: 'Find the right network setting', topic: 'DHCP', route: 'dhcp-dns',
+    scenario: 'A new laptop received an address, but you need to check what it was told to use when contacting other subnets.',
+    records: [['Lease field','Value'],['Address','192.168.10.24/24'],['Gateway','192.168.10.1'],['DNS server','192.168.20.10']],
+    check: question('Which field identifies the usual next hop for a remote subnet?', ['Gateway','DNS server','The laptop address'],0,'The router identified as the default gateway is the next hop for remote destinations when no more specific route applies.')
+  },
+  {
+    title: 'Find the name behind the address', topic: 'DNS', route: 'dhcp-dns',
+    scenario: 'You know the IPv4 address in an incident log and want the hostname recorded by the organisation.',
+    records: [['Record type','Directory clue'],['A','Host name to IPv4 address'],['PTR','Address to a published name'],['SRV','Service host and port']],
+    check: question('Which DNS record best matches that lookup?', ['SRV','A','PTR'],2,'A PTR record is used for reverse address lookups. Validate the result against the device inventory if identity matters.')
+  },
+  {
+    title: 'A server that replies without ping', topic: 'Reachability', route: 'reachability',
+    scenario: 'An employee reports that the file server is offline. Compare the two saved observations from the same workstation.',
+    records: [['Check','Observation'],['ICMP echo','No reply'],['TCP port 445','SYN-ACK returned']],
+    check: question('What is the strongest supported conclusion?', ['The entire host is offline','The TCP endpoint responded even though ping did not','The firewall is definitely dropping every packet'],1,'A missing ping reply can have several causes. The TCP reply proves a response on that path.')
+  },
+  {
+    title: 'The banner that never changed', topic: 'Service inventory', route: 'inventory-review',
+    scenario: 'A banner still displays an old version after an approved upgrade. Decide which record to check before making a finding.',
+    records: [['Source','Observation'],['HTTP banner','Legacy Web 2.4'],['Authenticated inventory','Supported version installed; custom banner unchanged']],
+    check: question('How should you report the banner?', ['It establishes an unsupported server','It must be the name of the operating system','It is stale and cannot establish the installed version'],2,'A banner is service-presented text. A verified installed-software inventory is stronger evidence.')
+  },
+  {
+    title: 'The badge and the locked file', topic: 'SMB permissions', route: 'service-smb-policy',
+    scenario: 'A reviewer can find a project share. The role can read files but is meant to be unable to edit them.',
+    records: [['Evidence','Observation'],['Share list','Designs visible to Reviewers'],['Effective file permissions','Read only']],
+    check: question('What does this evidence establish?', ['Reviewers can read but cannot edit under these permissions','Reviewers can change all files','The share is publicly writable'],0,'Share visibility is separate from the permissions for an actual file operation.')
+  },
+  {
+    title: 'Many accounts, one source', topic: 'Authentication', route: 'credential-patterns',
+    scenario: 'The identity dashboard shows failures spread across several staff accounts from one unfamiliar host.',
+    records: [['Field','Observation'],['Device','One unfamiliar workstation'],['Logons','24 accounts each fail once'],['Approvals','No matching test window']],
+    check: question('What is the useful first finding?', ['Every account is compromised','The pattern may indicate password spraying and merits investigation','An administrator installed a new app'],1,'The pattern is consistent with spraying. Check identity and endpoint records before claiming a specific attack or outcome.')
+  },
+  {
+    title: 'Two hosts, one logon ID', topic: 'Windows evidence', route: 'windows-elevation-verification',
+    scenario: 'Two log records have the same hexadecimal logon ID. Check for enough context before linking them.',
+    records: [['Host','Observed event'],['UTIL-A','4624 · logon 0x42 · Casey'],['UTIL-B','4672 · logon 0x42 · Pat']],
+    check: question('Do these prove Casey received elevated privileges on UTIL-A?', ['Yes, identical numbers are global','Yes, every successful logon is elevated','No, the events are from different hosts and users'],2,'Match host, logon identifier, and relevant identity before combining Windows events.')
+  },
+  {
+    title: 'Who can edit the scheduled job?', topic: 'Linux permissions', route: 'linux-cron-audit',
+    scenario: 'A scheduled reporting job runs as root. Check the trust boundary between its run identity and the files it uses.',
+    records: [['Field','Observation'],['Run identity','Root'],['Script permissions','Trainee group can edit'],['Business policy','Only the reporting team may change the job']],
+    check: question('What is the specific permission issue?', ['Trainees can edit a dependency used by root','The job has an approved schedule','Only the reporting team can read it'],0,'Restrict the script to approved writers and verify that scheduled reporting still works.')
+  },
+  {
+    title: 'Which host links the two segments?', topic: 'Lateral movement', route: 'lateral-segment-map',
+    scenario: 'A saved flow export contains two allowed connections. Match a destination in one record with the source in another.',
+    records: [['Flow','Observation'],['F1','Employee → REPORT allowed'],['F2','REPORT → BACKUP allowed'],['F3','Employee → BACKUP denied']],
+    check: question('Which device is the possible intermediate host?', ['Employee','REPORT','BACKUP'],1,'REPORT participates in both observed legs. Target logons can help verify how the path was used.')
+  },
+  {
+    title: 'A ticket request is one clue', topic: 'Active Directory', route: 'ad-kerberos-flow',
+    scenario: 'A domain controller records a service-ticket request. The application’s own access log is absent from the export.',
+    records: [['Evidence','Observation'],['Windows event 4769','Service ticket requested for reporting'],['Application log','Unavailable in this excerpt']],
+    check: question('What can you confirm?', ['A service ticket was requested','The user edited a report','A password was recovered'],0,'The event establishes the ticket request. Application access and its outcome need their own evidence.')
+  },
+  {
+    title: 'The quiet change after a busy hour', topic: 'Network detection', route: 'defense-traffic-patterns',
+    scenario: 'A managed audit host made a large burst of connections. A staff device contacted a few unfamiliar internal destinations every hour.',
+    records: [['Source','Observation'],['AUDIT-01','Large burst during approved inventory window'],['STAFF-07','Sparse, unusual traffic without a matching change record']],
+    check: question('How should you investigate the quieter activity?', ['Ignore it because the packet count is low','Disable network monitoring during audits','Group STAFF-07 events over a longer window and compare with baseline'],2,'Longer aggregation can reveal a pattern. Use endpoint and change records to interpret it.')
+  },
+  {
+    title: 'Was the file actually opened?', topic: 'Evidence scope', route: 'capstone',
+    scenario: 'A packet reached a file server through an overly broad firewall rule. The capture ends before the application exchanges any messages.',
+    records: [['Record','Observation'],['Packet capture','TCP handshake completed'],['File audit','No file operation in the supplied excerpt']],
+    check: question('Which statement fits the evidence?', ['The guest downloaded a file','The guest reached the TCP service; file access is unverified','The guest gained administrator rights'],1,'Network reachability is not evidence of an authorized file operation.')
+  },
+  {
+    title: 'Put the first event in the timeline', topic: 'Incident response', route: 'ctf-initial-access',
+    scenario: 'Two sources agree that an unfamiliar vendor device reached the network. You have no evidence from before that window.',
+    records: [['Time','Observation'],['08:11','VPN success'],['08:12','Matching successful session on target']],
+    check: question('How should you describe this entry?', ['The earliest corroborated access observed in these records','The exact start of the whole incident is proven','There was no successful session'],0,'Record the earliest supported event and make the evidence window explicit.')
+  }
+];
+
+// Optional date-specific cases use YYYY-MM-DD keys in Asia/Kolkata.
+// Leave previously published date entries intact when adding a new case.
+const datedChallenges = {};

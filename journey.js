@@ -15,7 +15,7 @@ const lessonXP = 100;
 function campaignStats() {
   const done = completedCount([...lessons.values()]);
   const cleared = progress.clearedBriefings.length;
-  const xp = done * lessonXP + cleared * briefingXP;
+  const xp = done * lessonXP + cleared * briefingXP + progress.dailySolved.length * dailyRewardXP;
   const rank = rankLevels.findLast(level => xp >= level.xp);
   const next = rankLevels[rankLevels.indexOf(rank) + 1];
   return { done, cleared, xp, rank, next };
@@ -30,6 +30,7 @@ function campaignSummary() {
   const { done, cleared, xp, rank, next } = campaignStats();
   const badges = [
     ['Mission Ready', 'Pass your first mission briefing.', cleared >= 1],
+    ['Daily Analyst', 'Complete three daily challenges.', progress.dailySolved.length >= 3],
     ['Lab Analyst', 'Complete five lessons.', done >= 5],
     ['Incident Investigator', 'Complete the enterprise challenge.', lessonStatus('enterprise-challenge') === 'Complete'],
     ['Briefing Sweep', 'Pass all 12 mission briefings.', cleared === Object.keys(briefings).length],
@@ -41,7 +42,7 @@ function campaignSummary() {
       <p><strong>${xp} XP</strong> · ${cleared} of ${Object.keys(briefings).length} briefings cleared</p>
       <progress aria-label="XP toward next rank" max="${next ? next.xp - rank.xp : 1}" value="${next ? xp - rank.xp : 1}"></progress>
       <p class="campaign-next">${next ? `${next.xp - xp} XP to ${next.name}` : 'Highest rank reached'}</p>
-      <p>Earn ${briefingXP} experience points (XP) for each briefing and ${lessonXP} XP for each completed lesson.</p>
+      <p>Earn ${briefingXP} experience points (XP) for each briefing ${lessonXP} XP for each completed lesson, and ${dailyRewardXP} XP for a daily challenge.</p>
     </div>
     <div><h3>Badges</h3><ul class="campaign-badges">${badges.map(([name, requirement, unlocked]) => `
       <li><span class="badge-symbol ${unlocked ? 'earned' : ''}" aria-hidden="true">${unlocked ? '◆' : '◇'}</span><span><strong>${name}</strong><small>${requirement}</small></span><span class="badge-state">${unlocked ? 'Earned' : 'Locked'}</span></li>`).join('')}</ul></div>
