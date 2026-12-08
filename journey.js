@@ -66,6 +66,7 @@ function missionCards(groups) {
 function renderCampaign(root) {
   root.innerHTML = `<div class="page-intro"><p class="kicker">Northstar Studio</p><h1>Mission map</h1><p>Step through each briefing, then test what you learned in the labs. You can revisit any mission.</p></div>
     ${campaignSummary()}
+    ${incidentCard(progress.incident)}
     <section class="campaign-path" aria-labelledby="mission-path-title"><div class="section-heading"><h2 id="mission-path-title">Choose a mission</h2><a class="text-link" href="#roadmap">View curriculum</a></div>${missionCards(course)}</section>`;
 }
 

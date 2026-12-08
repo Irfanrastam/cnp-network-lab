@@ -29,7 +29,7 @@ const labLessons = {
 function moduleLabel(module) {
   return module.route ? module.route.replace('-', ' ') : module.title;
 }
-const pageLabels = { dashboard: 'Dashboard', roadmap: 'Curriculum', resources: 'Resources', study: 'Study desk', missions: 'Mission map' };
+const pageLabels = { dashboard: 'Dashboard', roadmap: 'Curriculum', resources: 'Resources', study: 'Study desk', missions: 'Mission map', incident: 'Incident Room' };
 const lessons = new Map(course.flatMap(module => module.lessons.filter(item => item.route).map(item => [
   item.route, { ...(item.route === 'lesson' ? firstLesson : labLessons[item.route]), ...item, module }
 ])));
@@ -46,6 +46,7 @@ function answersFor(lesson, saved) {
 
 function normalizeProgress(saved) {
   return {
+    incident: normalizeIncident(saved?.incident),
     clearedBriefings: Object.keys(briefings).filter(route => Array.isArray(saved?.clearedBriefings) && saved.clearedBriefings.includes(route)),
     routes: destinations.filter(destination => Array.isArray(saved?.routes) && saved.routes.includes(destination.id)).map(destination => destination.id),
     quiz: answersFor(firstLesson, saved?.quiz),
@@ -122,6 +123,7 @@ function renderDashboard() {
       <div class="hero-copy"><p class="kicker"><span class="local-dot" aria-hidden="true"></span> Northstar Studio campaign</p><h1>CNP Network<br><em>Lab</em></h1><p>Start with one packet. Build your skills across illustrated missions and solve the Northstar Studio investigation.</p><div class="button-row"><a class="button primary" href="#${next.route}">${action}</a><a class="button hero-secondary" href="#missions">Open mission map</a></div></div>
       ${artScene('recon', 'hero-mission-art')}
     </section>
+    ${incidentCard(progress.incident)}
     <section aria-labelledby="continue-title"><div class="section-heading"><h2 id="continue-title">Your learning path</h2><a href="#roadmap" class="text-link">Full curriculum</a></div>
       <a href="#${next.route}" class="lesson-card panel"><span class="lesson-icon" aria-hidden="true">◇</span><span class="lesson-card-copy"><span class="kicker">${next.module.title}</span><strong>${next.title}</strong><span>${next.objective}</span></span><span class="tag available">${state}</span></a>
     </section>
@@ -220,6 +222,7 @@ function render(moveFocus = false) {
   else if (route === 'resources') renderResources();
   else if (route === 'study') renderStudyDesk(main, lessons, lessonStatus);
   else if (route === 'missions') renderCampaign(main);
+  else if (route === 'incident') renderIncident(main, progress.incident, saveProgress);
   else renderDashboard();
   const intro = main.querySelector('.page-intro');
   if (lesson) attachLessonStudyTools(intro, lesson.route);
@@ -247,7 +250,7 @@ document.querySelector('.skip-link').addEventListener('click', event => {
 });
 
 document.querySelector('#reset-progress').addEventListener('click', () => {
-  if (!window.confirm('Clear your briefings, labs, quizzes, and capstone report on this device?')) return;
+  if (!window.confirm('Clear your incident case, briefings, labs, quizzes, and capstone report on this device?')) return;
   progress = normalizeProgress();
   saveProgress();
   render();
