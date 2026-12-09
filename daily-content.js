@@ -90,4 +90,17 @@ const dailyChallengeBank = [
 
 // Optional date-specific cases use YYYY-MM-DD keys in Asia/Kolkata.
 // Leave previously published date entries intact when adding a new case.
-const datedChallenges = {};
+const datedChallenges = {
+  '2026-12-10': {
+    title: 'The alert with two clocks', topic: 'Network logs', route: 'defense-network-logging',
+    scenario: 'Northstar Studio uses two dashboards to watch connections to its file server. One shows India Standard Time (IST) and the other shows Coordinated Universal Time (UTC). IST is 5 hours and 30 minutes ahead of UTC. Both dashboards include a shared session ID, a label for the connection.',
+    records: [
+      ['Source', 'Recorded time', 'Session ID', 'Observation'],
+      ['Firewall', '10 Dec, 09:05 IST', 'NS-041', 'Employee laptop connection allowed'],
+      ['File server', '10 Dec, 03:35 UTC', 'NS-041', 'Connection accepted']
+    ],
+    check: question('What is the best way to put these records in the incident timeline?',
+      ['Link them as two observations of one connection', 'Put the file server entry 5 hours and 30 minutes earlier', 'Record them as two separate connections'],
+      0, 'Add 5 hours and 30 minutes to 03:35 UTC to get 09:05 IST. The matching session ID links the two records. They show a connection, while a separate file-access record would establish whether a file was opened.')
+  }
+};
