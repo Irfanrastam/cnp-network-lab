@@ -102,5 +102,18 @@ const datedChallenges = {
     check: question('What is the best way to put these records in the incident timeline?',
       ['Link them as two observations of one connection', 'Put the file server entry 5 hours and 30 minutes earlier', 'Record them as two separate connections'],
       0, 'Add 5 hours and 30 minutes to 03:35 UTC to get 09:05 IST. The matching session ID links the two records. They show a connection, while a separate file-access record would establish whether a file was opened.')
+  },
+  '2026-12-11': {
+    title: 'The file server kept its name', topic: 'DNS troubleshooting', route: 'dhcp-dns',
+    scenario: 'Northstar Studio moved its file service to a replacement server overnight. Employees still use the same name, files.northstar.test, but their laptops now time out. The help desk compares the approved move with the office Domain Name System (DNS) answer. An A record maps a name to an IPv4 address.',
+    records: [
+      ['Evidence', 'Observation'],
+      ['Approved move', 'Old server 192.168.20.45 retired. Replacement server 192.168.20.50 is active.'],
+      ['Office DNS answer', 'files.northstar.test A record still returns 192.168.20.45.'],
+      ['Employee laptop', 'The approved service check succeeds at 192.168.20.50.']
+    ],
+    check: question('What should the help desk ask the DNS team to do first?',
+      ['Open more firewall ports to the old address', 'Confirm the intended address, correct the A record, and retest by name', 'Change the default gateway on every employee laptop'],
+      1, 'The replacement answers from the employee laptop, while DNS still points the name to the retired server. Verify the approved address, correct the old record, and retest the name after any cached answer expires.')
   }
 };
