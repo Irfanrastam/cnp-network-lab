@@ -115,5 +115,18 @@ const datedChallenges = {
     check: question('What should the help desk ask the DNS team to do first?',
       ['Open more firewall ports to the old address', 'Confirm the intended address, correct the A record, and retest by name', 'Change the default gateway on every employee laptop'],
       1, 'The replacement answers from the employee laptop, while DNS still points the name to the retired server. Verify the approved address, correct the old record, and retest the name after any cached answer expires.')
+  },
+  '2026-12-12': {
+    title: 'The new laptops got no lease', topic: 'DHCP troubleshooting', route: 'dhcp-dns',
+    scenario: 'Northstar Studio connects a group of loaner laptops to the employee network. Existing laptops still work, but the new laptops never receive an address. Dynamic Host Configuration Protocol (DHCP) lends addresses from a configured pool. A lease records which device can use an address and for how long.',
+    records: [
+      ['Evidence', 'Observation'],
+      ['Loaner laptop', 'Sends a request to discover a DHCP server. No address is offered.'],
+      ['DHCP service log', 'Request arrived from the employee network. No free addresses in the employee pool.'],
+      ['Employee pool summary', '20 of 20 addresses have active leases.']
+    ],
+    check: question('Which response addresses the evidence without disrupting connected employees?',
+      ['Change the DNS server on the loaner laptops', 'Clear every active lease so the loaners can connect', 'Ask the network team to review pool capacity and verify that any added addresses are unused and in the employee subnet'],
+      2, 'The service received the request, but every address in the configured pool is leased. Check which addresses are available before expanding the pool. Clearing current leases risks offering addresses that connected devices still use.')
   }
 };
