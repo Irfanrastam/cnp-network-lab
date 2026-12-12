@@ -128,5 +128,19 @@ const datedChallenges = {
     check: question('Which response addresses the evidence without disrupting connected employees?',
       ['Change the DNS server on the loaner laptops', 'Clear every active lease so the loaners can connect', 'Ask the network team to review pool capacity and verify that any added addresses are unused and in the employee subnet'],
       2, 'The service received the request, but every address in the configured pool is leased. Check which addresses are available before expanding the pool. Clearing current leases risks offering addresses that connected devices still use.')
+  },
+  '2026-12-13': {
+    title: 'The silent switch dashboard', topic: 'Network monitoring', route: 'snmp-reports',
+    scenario: 'Northstar Studio uses Simple Network Management Protocol (SNMP) to read switch health. Its monitoring dashboard stopped updating after the monitoring server changed address. The network team has approved the new monitoring server as the only source allowed to read the switch health data.',
+    records: [
+      ['Evidence', 'Observation'],
+      ['Switch status checked by network team', 'Uplink is up; employees can reach the file server.'],
+      ['Monitoring dashboard', 'Last successful update was 08:55; later requests timed out.'],
+      ['Management firewall log', 'Requests from the approved new monitoring address 192.168.20.60 to the switch SNMP service were denied.'],
+      ['Approved access policy', 'Permit the new monitoring server to read switch health; deny other sources.']
+    ],
+    check: question('Which action best restores monitoring while preserving the access policy?',
+      ['Report that the switch is offline', 'Ask the network team to update the narrow monitoring rule and verify fresh readings from the approved server', 'Allow every network segment to access the switch SNMP service'],
+      1, 'The switch is carrying traffic, but the monitoring requests are blocked. A scoped rule for the approved source restores the management path while keeping unrelated devices excluded. Verify the dashboard receives fresh data and an unapproved source remains blocked.')
   }
 };
