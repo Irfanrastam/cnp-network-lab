@@ -142,5 +142,18 @@ const datedChallenges = {
     check: question('Which action best restores monitoring while preserving the access policy?',
       ['Report that the switch is offline', 'Ask the network team to update the narrow monitoring rule and verify fresh readings from the approved server', 'Allow every network segment to access the switch SNMP service'],
       1, 'The switch is carrying traffic, but the monitoring requests are blocked. A scoped rule for the approved source restores the management path while keeping unrelated devices excluded. Verify the dashboard receives fresh data and an unapproved source remains blocked.')
+  },
+  '2026-12-14': {
+    title: 'The administrator pass that expired', topic: 'Least privilege', route: 'windows-architecture',
+    scenario: 'Northstar Studio gave a help desk technician temporary administrator rights on one Windows workstation during an approved repair. The repair is complete. Least privilege means giving people only the access needed for their current work. An access token describes the permissions available to a running process.',
+    records: [
+      ['Evidence', 'Observation'],
+      ['Repair ticket', 'Local administrator access on UTIL-01 approved until 10:00. Work completed and ticket closed.'],
+      ['11:00 account inventory', 'The technician is still a member of the local Administrators group on UTIL-01.'],
+      ['11:02 process record', 'The technician runs an ordinary text editor with a standard access token.']
+    ],
+    check: question('Which finding and response are best supported?',
+      ['The temporary group membership is overdue for removal; ask the authorized team to remove it and verify effective access, including existing sessions', 'The text editor proves the technician used domain administrator rights', 'The standard access token proves that the temporary group membership has already been removed'],
+      0, 'The inventory shows the temporary membership is still present after its approval expired. The editor used a standard token, so that record does not establish elevated activity. Remove the expired access through the approved process and verify effective permissions because existing sessions can retain earlier tokens.')
   }
 };
