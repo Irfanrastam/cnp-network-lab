@@ -155,5 +155,19 @@ const datedChallenges = {
     check: question('Which finding and response are best supported?',
       ['The temporary group membership is overdue for removal; ask the authorized team to remove it and verify effective access, including existing sessions', 'The text editor proves the technician used domain administrator rights', 'The standard access token proves that the temporary group membership has already been removed'],
       0, 'The inventory shows the temporary membership is still present after its approval expired. The editor used a standard token, so that record does not establish elevated activity. Remove the expired access through the approved process and verify effective permissions because existing sessions can retain earlier tokens.')
+  },
+  '2026-12-15': {
+    title: 'The address that changed owners', topic: 'Incident evidence', route: 'defense-network-logging',
+    scenario: 'A Northstar Studio analyst reviews a morning firewall alert using the current device inventory. Employee laptops receive temporary IPv4 addresses from Dynamic Host Configuration Protocol (DHCP). Addresses can be reassigned when a lease ends, so the analyst also checks the historical lease records. All timestamps use India Standard Time.',
+    records: [
+      ['Evidence', 'Observation'],
+      ['09:10 firewall alert', 'Source 192.168.10.42 contacted a restricted management service; firewall denied the connection.'],
+      ['08:00-10:00 DHCP lease', '192.168.10.42 assigned to employee laptop STAFF-12.'],
+      ['10:30-14:30 DHCP lease', '192.168.10.42 assigned to loaner laptop LOAN-03.'],
+      ['11:00 current inventory', 'LOAN-03 uses 192.168.10.42.']
+    ],
+    check: question('Which device should the analyst investigate first for the 09:10 alert?',
+      ['LOAN-03, because it currently uses the address', 'STAFF-12, because its lease covers the alert time; verify with endpoint records before attributing activity to a user', 'Both laptops are confirmed compromised'],
+      1, 'The historical lease links the source address to STAFF-12 at 09:10. LOAN-03 received it later. Correlate the lease with device and endpoint logs to confirm the attribution. A denied connection by itself does not prove compromise or identify the person who initiated it.')
   }
 };
