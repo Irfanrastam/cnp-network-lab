@@ -169,5 +169,19 @@ const datedChallenges = {
     check: question('Which device should the analyst investigate first for the 09:10 alert?',
       ['LOAN-03, because it currently uses the address', 'STAFF-12, because its lease covers the alert time; verify with endpoint records before attributing activity to a user', 'Both laptops are confirmed compromised'],
       1, 'The historical lease links the source address to STAFF-12 at 09:10. LOAN-03 received it later. Correlate the lease with device and endpoint logs to confirm the attribution. A denied connection by itself does not prove compromise or identify the person who initiated it.')
+  },
+  '2026-12-16': {
+    title: 'The transfer marked complete', topic: 'Secure file transfer', route: 'service-ftp-exposure',
+    scenario: 'Northstar Studio sends internal payroll summaries to a trusted processing partner. A review discovers that the legacy transfer job uses conventional File Transfer Protocol (FTP), which does not encrypt credentials or file contents by itself. The approved replacement uses the SSH File Transfer Protocol (SFTP), which protects the transfer through Secure Shell (SSH).',
+    records: [
+      ['Evidence', 'Observation'],
+      ['Data classification', 'Payroll summaries are confidential. Transfer policy requires encryption in transit.'],
+      ['Legacy job configuration', 'Conventional FTP; no encrypted tunnel configured.'],
+      ['Transfer audit', 'Payroll summary delivered successfully to the approved partner.'],
+      ['Approved replacement', 'SFTP endpoint verified by the network team; partner supports it.']
+    ],
+    check: question('What is the most appropriate finding and follow-up?',
+      ['Close the review because the transfer completed successfully', 'Report confirmed credential theft based only on the protocol name', 'Report the encryption-policy violation, coordinate migration to the approved SFTP service, and assess prior exposure'],
+      2, 'Successful delivery establishes that the transfer completed. Conventional FTP risks exposing credentials and contents in transit, but the records do not establish interception. Use the approved encrypted service, verify the replacement transfer and permissions, and review whether earlier credentials or files may have been exposed.')
   }
 };
