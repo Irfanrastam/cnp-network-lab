@@ -183,5 +183,18 @@ const datedChallenges = {
     check: question('What is the most appropriate finding and follow-up?',
       ['Close the review because the transfer completed successfully', 'Report confirmed credential theft based only on the protocol name', 'Report the encryption-policy violation, coordinate migration to the approved SFTP service, and assess prior exposure'],
       2, 'Successful delivery establishes that the transfer completed. Conventional FTP risks exposing credentials and contents in transit, but the records do not establish interception. Use the approved encrypted service, verify the replacement transfer and permissions, and review whether earlier credentials or files may have been exposed.')
+  },
+  '2026-12-17': {
+    title: 'The sign-in that stopped at the second factor', topic: 'Sign-in triage', route: 'auth-mechanisms',
+    scenario: 'A Northstar Studio employee reports an unexpected sign-in prompt. The identity service requires multi-factor authentication (MFA), which checks more than one kind of proof before granting access. The analyst reviews three records for the same sign-in attempt.',
+    records: [
+      ['Evidence', 'Observation'],
+      ['09:12 password check', 'Attempt A-17: correct password accepted from an unfamiliar device.'],
+      ['09:12 MFA check', 'Attempt A-17: employee rejected the prompt.'],
+      ['09:12 final sign-in result', 'Attempt A-17: access denied. No session started for this attempt.']
+    ],
+    check: question('What should the analyst record and investigate?',
+      ['The password was accepted and this attempt was blocked at MFA. Investigate possible password exposure and check for other sign-ins.', 'The password check proves the device opened a session.', 'Close the alert because the final sign-in failed.'],
+      0, 'The final result shows this attempt never opened a session. The accepted password makes possible credential exposure worth investigating. Review other sign-in events for the account and follow the approved response process.')
   }
 };
