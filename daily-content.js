@@ -196,5 +196,19 @@ const datedChallenges = {
     check: question('What should the analyst record and investigate?',
       ['The password was accepted and this attempt was blocked at MFA. Investigate possible password exposure and check for other sign-ins.', 'The password check proves the device opened a session.', 'Close the alert because the final sign-in failed.'],
       0, 'The final result shows this attempt never opened a session. The accepted password makes possible credential exposure worth investigating. Review other sign-in events for the account and follow the approved response process.')
+  },
+  '2026-12-18': {
+    title: 'The desk on the guest network', topic: 'Network segmentation', route: 'vlan',
+    scenario: 'A Northstar Studio employee moves to a new desk. Their managed laptop connects by cable and can browse the web, but it cannot reach the internal file server. A virtual local area network (VLAN) groups connected devices into a logical network. Northstar separates the employee and guest VLANs and blocks guest access to the file server.',
+    records: [
+      ['Evidence', 'Observation'],
+      ['Laptop at the new desk', 'Wi-Fi is off. The wired connection has address 192.168.30.24.'],
+      ['Switch inventory', 'The new desk jack maps to a switch port assigned to the guest VLAN.'],
+      ['Approved desk assignment', 'The new desk is assigned to managed employee devices.'],
+      ['Firewall log', 'Guest network to internal file server blocked by policy.']
+    ],
+    check: question('What should the help desk ask the network team to correct?',
+      ['Allow the guest VLAN to reach the file server.', 'Verify the jack and device assignment, then move that switch port to the approved employee VLAN and retest access.', 'Restart the file server because the laptop can still browse the web.'],
+      1, 'The wired port puts the laptop on the guest network, and the firewall applies the expected guest restriction. After the network team verifies and corrects the port assignment, confirm the laptop gets an employee-network address and reaches the file server. Check that guest access remains blocked.')
   }
 };
