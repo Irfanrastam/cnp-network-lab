@@ -210,5 +210,19 @@ const datedChallenges = {
     check: question('What should the help desk ask the network team to correct?',
       ['Allow the guest VLAN to reach the file server.', 'Verify the jack and device assignment, then move that switch port to the approved employee VLAN and retest access.', 'Restart the file server because the laptop can still browse the web.'],
       1, 'The wired port puts the laptop on the guest network, and the firewall applies the expected guest restriction. After the network team verifies and corrects the port assignment, confirm the laptop gets an employee-network address and reaches the file server. Check that guest access remains blocked.')
+  },
+  '2026-12-19': {
+    title: 'The connection worked, but the print job did not', topic: 'Connection and access troubleshooting', route: 'tcp-states',
+    scenario: 'A Northstar Studio employee can load the office print portal, but the portal refuses a print job. The help desk compares a saved Transmission Control Protocol (TCP) trace with the portal log. A TCP handshake establishes a network connection. The portal then decides whether the signed-in account can use the selected print queue.',
+    records: [
+      ['Evidence', 'Observation'],
+      ['Saved trace from the employee laptop', 'The laptop and print portal complete the TCP handshake.'],
+      ['Print portal response', 'Request P-19 received HTTP 403 (Forbidden).'],
+      ['Portal log for P-19', 'Employee signed in. Submission denied because the account lacks permission for the Design queue.'],
+      ['Access policy', 'The Design queue is limited to approved accounts.']
+    ],
+    check: question('Which follow-up matches the evidence and the access policy?',
+      ['Ask the firewall team to open another port.', 'Give the employee an administrator account to submit the job.', 'Check whether the employee is approved for the Design queue and route the request to the queue owner.'],
+      2, 'The handshake and portal response show the connection worked. The matching portal log places the denial at the queue permission check. The queue owner can verify eligibility and grant the required access through the normal approval process.')
   }
 };
