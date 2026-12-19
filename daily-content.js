@@ -224,5 +224,18 @@ const datedChallenges = {
     check: question('Which follow-up matches the evidence and the access policy?',
       ['Ask the firewall team to open another port.', 'Give the employee an administrator account to submit the job.', 'Check whether the employee is approved for the Design queue and route the request to the queue owner.'],
       2, 'The handshake and portal response show the connection worked. The matching portal log places the denial at the queue permission check. The queue owner can verify eligibility and grant the required access through the normal approval process.')
+  },
+  '2026-12-20': {
+    title: 'The missing thirty minutes', topic: 'Log coverage', route: 'defense-network-logging',
+    scenario: 'Northstar Studio forwards firewall events to a central log dashboard. During an incident review, the dashboard shows an empty half hour for one firewall. The analyst compares the dashboard, the forwarding status, and records stored on that firewall.',
+    records: [
+      ['Evidence', 'Observation'],
+      ['Central dashboard', 'No events from FW-02 between 10:00 and 10:30. Other firewalls still report events.'],
+      ['FW-02 forwarding status', 'Disconnected from the central collector at 10:00. Connection restored at 10:30.'],
+      ['FW-02 local log', 'Several traffic decisions recorded during the gap, including a denied guest connection at 10:12.']
+    ],
+    check: question('What should the analyst record and do next?',
+      ['Document the central logging gap, use the available local records to review that period, and verify forwarding has resumed.', 'Treat the empty dashboard as evidence that no traffic reached FW-02.', 'Assume every firewall stopped logging during the gap.'],
+      0, 'Local records show FW-02 continued recording traffic decisions during the forwarding outage. Use those records to review the missing period. If delayed events arrive later, use the original event times to place them in the timeline. Verify that new FW-02 events are appearing in the dashboard.')
   }
 };
