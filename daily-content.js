@@ -237,5 +237,19 @@ const datedChallenges = {
     check: question('What should the analyst record and do next?',
       ['Document the central logging gap, use the available local records to review that period, and verify forwarding has resumed.', 'Treat the empty dashboard as evidence that no traffic reached FW-02.', 'Assume every firewall stopped logging during the gap.'],
       0, 'Local records show FW-02 continued recording traffic decisions during the forwarding outage. Use those records to review the missing period. If delayed events arrive later, use the original event times to place them in the timeline. Verify that new FW-02 events are appearing in the dashboard.')
+  },
+  '2026-12-21': {
+    title: 'The backup with an extra destination', topic: 'Network alert triage', route: 'defense-traffic-patterns',
+    scenario: 'Northstar Studio runs an approved nightly backup. During the usual backup window, a traffic alert shows the file server sending data to two destinations. A network flow record summarizes which systems communicated, when, and how much data was transferred.',
+    records: [
+      ['Evidence', 'Observation'],
+      ['Approved backup schedule', '02:00 to 02:30. FILE-01 may send backups to BACKUP-01 only.'],
+      ['02:05 flow record', 'FILE-01 to BACKUP-01, 8 GB sent.'],
+      ['02:09 flow record', 'FILE-01 to REPORT-02, 300 MB sent.'],
+      ['Change register', 'No approved change adds REPORT-02 as a backup destination.']
+    ],
+    check: question('What should the analyst investigate first?',
+      ['Close the alert because both transfers occurred during the backup window.', 'Investigate the transfer to REPORT-02. Check FILE-01 job and endpoint logs to identify the process and verify its purpose.', 'Report that the 8 GB transfer proves confidential files were stolen.'],
+      1, 'The flow to BACKUP-01 matches the approved source, destination, and time window. The flow to REPORT-02 falls outside the approved destination list even though it was smaller. A flow record gives direction and volume. Check the job and endpoint logs to learn which process initiated the transfer and what it did.')
   }
 };
