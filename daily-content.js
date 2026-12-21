@@ -251,5 +251,19 @@ const datedChallenges = {
     check: question('What should the analyst investigate first?',
       ['Close the alert because both transfers occurred during the backup window.', 'Investigate the transfer to REPORT-02. Check FILE-01 job and endpoint logs to identify the process and verify its purpose.', 'Report that the 8 GB transfer proves confidential files were stolen.'],
       1, 'The flow to BACKUP-01 matches the approved source, destination, and time window. The flow to REPORT-02 falls outside the approved destination list even though it was smaller. A flow record gives direction and volume. Check the job and endpoint logs to learn which process initiated the transfer and what it did.')
+  },
+  '2026-12-22': {
+    title: 'The access that followed a team transfer', topic: 'Group access review', route: 'ad-directory-inventory',
+    scenario: 'A Northstar Studio employee named Mira moved from Design to Support. The approved transfer ticket says Mira should keep Support access and lose permission to edit Design reports. A nested group is a group that belongs to another group. Its members can inherit permissions through that relationship.',
+    records: [
+      ['Evidence', 'Observation'],
+      ['Directory membership for Mira', 'Support-Staff and Design-Staff.'],
+      ['Nested group membership', 'Design-Staff is a member of Design-Report-Editors.'],
+      ['Design report permissions', 'Design-Report-Editors can edit. A permission review confirms Mira can still edit.'],
+      ['Approved role review', 'Design staff still need edit access. Mira no longer needs Design-Staff membership.']
+    ],
+    check: question('Which change removes the outdated access while preserving the approved access?',
+      ['Remove edit permission from Design-Report-Editors for everyone.', 'Remove Mira from Support-Staff and keep her Design-Staff membership.', 'Ask the directory team to remove Mira from Design-Staff, then verify her Design edit access is gone and her Support access still works.'],
+      2, 'Mira inherits Design edit access through Design-Staff and Design-Report-Editors. Removing her old team membership addresses that path. Verify the effective permissions afterward so any other path to the same access can be found.')
   }
 };
