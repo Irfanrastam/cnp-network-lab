@@ -265,5 +265,19 @@ const datedChallenges = {
     check: question('Which change removes the outdated access while preserving the approved access?',
       ['Remove edit permission from Design-Report-Editors for everyone.', 'Remove Mira from Support-Staff and keep her Design-Staff membership.', 'Ask the directory team to remove Mira from Design-Staff, then verify her Design edit access is gone and her Support access still works.'],
       2, 'Mira inherits Design edit access through Design-Staff and Design-Report-Editors. Removing her old team membership addresses that path. Verify the effective permissions afterward so any other path to the same access can be found.')
+  },
+  '2026-12-23': {
+    title: 'The installed update that still needed a restart', topic: 'Patch verification', route: 'inventory-review',
+    scenario: 'Northstar Studio installs a security update for its internal reporting service. The installer marks the job complete. Before closing the ticket, the support team compares the version installed on disk with the version of the process currently handling requests.',
+    records: [
+      ['Evidence', 'Observation'],
+      ['09:00 installation log', 'Reporting Service 4.2 installed on REPORT-02.'],
+      ['09:08 local service inventory', 'The running Reporting Service process is version 4.1 and started before the update.'],
+      ['Update notes', 'Restart the service to load version 4.2.'],
+      ['Maintenance ticket', 'Approved service restart at 12:00. Run a sample report afterward.']
+    ],
+    check: question('What should the support team do before closing the update ticket?',
+      ['Close the ticket when the installer reports success.', 'Restart the service in the approved window, verify that version 4.2 is running, and check that a sample report completes.', 'Mark 4.2 as running because it appears in the installed package list.'],
+      1, 'The installed version shows what is on disk. The running process shows what handles requests now. The approved restart loads the update. Verify both the active version and a sample report so the ticket records the fix and the service check.')
   }
 };
