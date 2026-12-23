@@ -279,5 +279,19 @@ const datedChallenges = {
     check: question('What should the support team do before closing the update ticket?',
       ['Close the ticket when the installer reports success.', 'Restart the service in the approved window, verify that version 4.2 is running, and check that a sample report completes.', 'Mark 4.2 as running because it appears in the installed package list.'],
       1, 'The installed version shows what is on disk. The running process shows what handles requests now. The approved restart loads the update. Verify both the active version and a sample report so the ticket records the fix and the service check.')
+  },
+  '2026-12-24': {
+    title: 'The scheduled job that missed the password change', topic: 'Sign-in alert triage', route: 'credential-patterns',
+    scenario: 'Northstar Studio changes the password for a service account, an identity used by an automated task. Soon after, repeated failed sign-ins trigger an alert. The analyst compares the identity log with the schedule and configuration of the report export job.',
+    records: [
+      ['Evidence', 'Observation'],
+      ['09:00 change ticket', 'Password changed for the report export service account.'],
+      ['09:05, 09:10 and 09:15 identity log', 'The same account fails to sign in from REPORT-02 with an invalid password.'],
+      ['REPORT-02 job log', 'The approved export job retries at those same times. Its configuration still points to the previous credential version.'],
+      ['Sign-in review', 'The reviewed interval shows no successful sign-ins for this account.']
+    ],
+    check: question('Which next step best addresses the evidence?',
+      ['Disable account lockouts so the failed sign-ins can continue.', 'Ask the job owner to update its approved credential reference, verify the next export and check that the failures stop.', 'Declare a confirmed account takeover because the sign-in attempts repeated.'],
+      1, 'The failed sign-ins match the job retries, and the configuration points to the previous credential version. Coordinate the update through the approved process and verify a successful export and the end of the failures. Investigate any failures that continue or appear from other devices.')
   }
 };
