@@ -293,5 +293,18 @@ const datedChallenges = {
     check: question('Which next step best addresses the evidence?',
       ['Disable account lockouts so the failed sign-ins can continue.', 'Ask the job owner to update its approved credential reference, verify the next export and check that the failures stop.', 'Declare a confirmed account takeover because the sign-in attempts repeated.'],
       1, 'The failed sign-ins match the job retries, and the configuration points to the previous credential version. Coordinate the update through the approved process and verify a successful export and the end of the failures. Investigate any failures that continue or appear from other devices.')
+  },
+  '2026-12-25': {
+    title: 'The lookup and the blocked connection', topic: 'DNS alert triage', route: 'defense-network-logging',
+    scenario: 'A Northstar Studio analyst sees an alert for an unfamiliar domain. The Domain Name System (DNS) translates domain names into addresses. The analyst compares records from the employee laptop, the DNS server, and the firewall to see what happened after the lookup.',
+    records: [
+      ['Evidence', 'Observation'],
+      ['14:02 DNS log', 'STAFF-21 looked up updates.example.test. DNS returned 203.0.113.42.'],
+      ['14:02 laptop event', 'The managed updater on STAFF-21 tried to connect to 203.0.113.42.'],
+      ['14:02 firewall log', 'FW-01 denied the matching connection attempt from STAFF-21.']
+    ],
+    check: question('What is the most accurate finding for these records?',
+      ['A successful DNS lookup proves that the updater downloaded a file.', 'The firewall denial proves that the laptop was already compromised.', 'DNS resolved the name and the updater tried to connect. The firewall denied this attempt. Check whether the destination is approved for the updater.'],
+      2, 'The DNS reply supplies an address. The laptop event identifies the process that tried to use it, and the firewall log records the denial. These records support a blocked attempt. Review the updater configuration and approved destinations before deciding how to respond.')
   }
 };
