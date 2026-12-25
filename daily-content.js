@@ -306,5 +306,19 @@ const datedChallenges = {
     check: question('What is the most accurate finding for these records?',
       ['A successful DNS lookup proves that the updater downloaded a file.', 'The firewall denial proves that the laptop was already compromised.', 'DNS resolved the name and the updater tried to connect. The firewall denied this attempt. Check whether the destination is approved for the updater.'],
       2, 'The DNS reply supplies an address. The laptop event identifies the process that tried to use it, and the firewall log records the denial. These records support a blocked attempt. Review the updater configuration and approved destinations before deciding how to respond.')
+  },
+  '2026-12-26': {
+    title: 'The workstation that could only reach its neighbours', topic: 'Default gateway troubleshooting', route: 'lesson',
+    scenario: 'A Northstar Studio workstation can reach a neighbour on the employee network but cannot reach the internal file server. A default gateway is the router a device uses to reach destinations outside its own subnet when no more specific route applies. The help desk compares the workstation configuration with the approved network settings.',
+    records: [
+      ['Evidence', 'Observation'],
+      ['Affected workstation', 'Address 192.168.10.24/24. Static default gateway 192.168.10.254.'],
+      ['Approved employee network', 'Subnet 192.168.10.0/24. The active gateway is 192.168.10.1. The old gateway at 192.168.10.254 was retired.'],
+      ['Affected workstation checks', 'A peer at 192.168.10.25 replies. The file service at 192.168.20.50 times out when tested by address.'],
+      ['Neighbouring workstation', 'Uses 192.168.10.1 as its gateway and can reach the file service.']
+    ],
+    check: question('What should the help desk ask the workstation owner to correct first?',
+      ['Apply the approved default gateway to the affected workstation, then retest access to the file service.', 'Replace the file server DNS record.', 'Open the file service to every network segment.'],
+      0, 'The peer is on the same subnet, so its traffic can stay local. The file server is on another subnet, and the affected workstation still uses the retired gateway. Correct the workstation setting and verify the original file-service test by address.')
   }
 };
