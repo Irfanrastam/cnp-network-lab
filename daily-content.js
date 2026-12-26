@@ -320,5 +320,18 @@ const datedChallenges = {
     check: question('What should the help desk ask the workstation owner to correct first?',
       ['Apply the approved default gateway to the affected workstation, then retest access to the file service.', 'Replace the file server DNS record.', 'Open the file service to every network segment.'],
       0, 'The peer is on the same subnet, so its traffic can stay local. The file server is on another subnet, and the affected workstation still uses the retired gateway. Correct the workstation setting and verify the original file-service test by address.')
+  },
+  '2026-12-27': {
+    title: 'The report that too many accounts could read', topic: 'Linux file permissions', route: 'linux-identity-audit',
+    scenario: 'Northstar Studio stores a confidential report on a Linux server. An internal review checks who can read it. Linux file permissions distinguish the owner, the assigned group, and other accounts. Northstar wants the report owner and Finance reviewers to retain their approved access.',
+    records: [
+      ['Evidence', 'Observation'],
+      ['Report access policy', 'The report owner can update the file. Finance reviewers can read it. Other accounts should have no access.'],
+      ['File permissions', 'Owner: read and write. Finance group: read. Other accounts: read.'],
+      ['Approved access check', 'A Finance test account and a test account outside Finance can both read the file.']
+    ],
+    check: question('Which correction and verification best match the policy?',
+      ['Remove Finance read access and leave the permission for other accounts.', 'Remove read permission for other accounts. Then verify Finance can still read and the account outside Finance is denied.', 'Keep the current permissions because only the owner can write.'],
+      1, 'The extra read permission exposes the report to accounts outside Finance. Removing that permission addresses the confirmed gap while keeping the approved owner and group permissions. Verify both allowed and denied access after the change.')
   }
 };
